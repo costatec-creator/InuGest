@@ -11,18 +11,18 @@ O InuGest foi construído para funcionar **100% offline** no computador do balc�
 
 ## Opção 2: Gerar o `.exe` diretamente num computador Windows
 
-Com o Node.js 20+ instalado:
+Com o Node.js 22+ instalado:
 
 ```bash
-npm install
-npm install --save-dev electron electron-builder
+npm install --legacy-peer-deps
+npm install --save-dev --legacy-peer-deps electron electron-builder
 ```
 
 Em PowerShell (ou Git Bash):
 
 ```bash
-$env:ELECTRON_BUILD="true"; npm run build
-npx electron-builder --win nsis
+$env:ELECTRON_BUILD="true"; $env:VITE_DESKTOP_CLERK_ONLY="true"; npm run build
+npx electron-builder --win nsis --publish never
 ```
 
 ## Como funciona a sincronização Balcão ↔ Gerente
