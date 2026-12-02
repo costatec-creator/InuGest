@@ -64,7 +64,8 @@ async function createWindow() {
     height: 860,
     minWidth: 1024,
     minHeight: 700,
-    title: 'InuGest — Balcão e Stock',
+    title: 'InuGest — Balcão e Stock (Costatec, Lda)',
+    icon: path.join(__dirname, 'icon.png'),
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),

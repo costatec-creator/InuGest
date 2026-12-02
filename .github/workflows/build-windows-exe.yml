@@ -37,14 +37,28 @@ jobs:
         run: |
           $pkg = Get-Content package.json -Raw | ConvertFrom-Json
           $pkg | Add-Member -NotePropertyName "main" -NotePropertyValue "electron/main.cjs" -Force
+          $pkg | Add-Member -NotePropertyName "author" -NotePropertyValue "Costatec, Lda" -Force
           $pkg | Add-Member -NotePropertyName "build" -NotePropertyValue @{
-            appId = "ao.inugest.desktop"
+            appId = "ao.costatec.inugest"
             productName = "InuGest"
+            copyright = "Copyright © 2026 Costatec, Lda"
             files = @("dist/**/*", "electron/**/*", "firebase-applet-config.json", "!node_modules/**/*")
             directories = @{ output = "release" }
             win = @{
               target = @("nsis")
+              icon = "electron/icon.ico"
               artifactName = 'InuGest-Setup-${version}.exe'
+            }
+            nsis = @{
+              oneClick = $false
+              allowToChangeInstallationDirectory = $true
+              createDesktopShortcut = $true
+              createStartMenuShortcut = $true
+              shortcutName = "InuGest"
+              installerIcon = "electron/icon.ico"
+              uninstallerIcon = "electron/icon.ico"
+              installerHeaderIcon = "electron/icon.ico"
+              license = "electron/LICENSE_INSTRUCOES.rtf"
             }
           } -Force
           $pkg | ConvertTo-Json -Depth 10 | Set-Content package.json -Encoding UTF8

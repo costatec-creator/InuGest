@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  BookOpen,
   LayoutDashboard,
   TrendingUp,
   Wallet,
@@ -25,6 +26,7 @@ interface SidebarProps {
   mobileOpen: boolean;
   onCloseMobile: () => void;
   onLockSession: () => void;
+  onOpenInstructions: () => void;
 }
 
 const NAV_ITEMS: Array<{
@@ -81,6 +83,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   mobileOpen,
   onCloseMobile,
   onLockSession,
+  onOpenInstructions,
 }) => {
   const handleSelect = (tab: ViewTab) => {
     onSelectTab(tab);
@@ -124,6 +127,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 strokeWidth="2"
                 strokeLinecap="round"
               />
+              <circle cx="17" cy="12" r="1.4" fill="#F59E0B" />
             </svg>
             <span className="font-display text-xl font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0">
               InuGest
@@ -248,6 +252,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 </>
               )}
             </div>
+          </div>
+
+          <div className="border-t border-slate-100 pt-3 flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                onOpenInstructions();
+                onCloseMobile();
+              }}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-900 hover:underline"
+            >
+              <BookOpen className="h-3.5 w-3.5" />
+              <span>Instruções</span>
+            </button>
+            <span className="text-[11px] font-medium text-slate-400">
+              © 2026 Costatec, Lda
+            </span>
           </div>
         </div>
       </aside>

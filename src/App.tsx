@@ -62,6 +62,7 @@ import { InventoryView } from './components/InventoryView';
 import { ReportsView } from './components/ReportsView';
 import { SettingsView } from './components/SettingsView';
 import { ProfileLockScreen } from './components/ProfileLockScreen';
+import { BasicInstructionsModal } from './components/BasicInstructionsModal';
 import {
   CashEntryModal,
   MaterialFormModal,
@@ -158,6 +159,7 @@ export default function App() {
 
   // Modal States
   const [serviceModalOpen, setServiceModalOpen] = useState(false);
+  const [instructionsOpen, setInstructionsOpen] = useState(false);
 
   const [cashModalState, setCashModalState] = useState<{
     open: boolean;
@@ -907,6 +909,7 @@ export default function App() {
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
         onLockSession={handleLockSession}
+        onOpenInstructions={() => setInstructionsOpen(true)}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -1154,6 +1157,14 @@ export default function App() {
           nextCodeSuggestion={nextCodeSuggestion}
           onClose={() => setMaterialModalState({ open: false, editing: null })}
           onSave={handleSaveMaterial}
+        />
+      )}
+
+      {/* Basic Instructions Modal */}
+      {instructionsOpen && (
+        <BasicInstructionsModal
+          isClerkOnly={isDesktopClerkOnly || effectiveRole === 'clerk'}
+          onClose={() => setInstructionsOpen(false)}
         />
       )}
 

@@ -32,4 +32,7 @@ npx electron-builder --win nsis --publish never
   - Em **Definições → Sincronização**, ligue uma conta Google (a do gerente ou o email autorizado do funcionário).
   - Sempre que o computador tiver internet, os registos pendentes sobem automaticamente para a nuvem.
 - **No telemóvel do Gerente Principal**:
-  - Aceda à versão web do InuGest no navegador do telemóvel, entre com a sua conta Google em **Gerente Principal** e acompanhe lucros, gastos, stock e relatórios em tempo real.
+  - Aceda à versão web do InuGest no navegador do telemóvel, entre com a sua conta Google em **Admin** e acompanhe lucros, gastos, stock e relatórios em tempo real.
+
+---
+**© 2026 Costatec, Lda.** Todos os direitos reservados. O instalador inclui o logotipo oficial, direitos autorais e instruções básicas no assistente de instalação.

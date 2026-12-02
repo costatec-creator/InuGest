@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  BookOpen,
   Cloud,
   CloudOff,
   Delete,
@@ -9,6 +10,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { CloudSyncState } from '../types/inugest';
+import { BasicInstructionsModal } from './BasicInstructionsModal';
 
 interface ProfileLockScreenProps {
   officeName: string;
@@ -40,6 +42,7 @@ export const ProfileLockScreen: React.FC<ProfileLockScreenProps> = ({
   );
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState('');
+  const [showInstructions, setShowInstructions] = useState(false);
 
   const effectiveProfile = isDesktopClerkOnly ? 'clerk' : selectedProfile;
 
@@ -87,6 +90,7 @@ export const ProfileLockScreen: React.FC<ProfileLockScreenProps> = ({
               strokeWidth="2"
               strokeLinecap="round"
             />
+            <circle cx="17" cy="12" r="1.4" fill="#F59E0B" />
           </svg>
           <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-slate-900">
             InuGest
@@ -299,25 +303,48 @@ export const ProfileLockScreen: React.FC<ProfileLockScreenProps> = ({
           </div>
         )}
 
-        {/* Quiet offline/online status footer */}
-        <div className="mt-6 flex items-center justify-center gap-2 border-t border-slate-100 pt-4 text-xs text-slate-500">
-          {syncState.isOnline ? (
-            <>
-              <Cloud className="h-3.5 w-3.5 text-green-700" />
-              <span>
-                {syncState.officeId
-                  ? `Nuvem ligada · ${syncState.pendingLocalCount} pendente(s)`
-                  : 'Com internet (pronto a sincronizar)'}
-              </span>
-            </>
-          ) : (
-            <>
-              <CloudOff className="h-3.5 w-3.5 text-amber-700" />
-              <span>Modo Offline · Tudo fica guardado neste dispositivo</span>
-            </>
-          )}
+        {/* Quiet offline/online status + instructions & Costatec, Lda copyright */}
+        <div className="mt-6 space-y-3 border-t border-slate-100 pt-4">
+          <div className="flex items-center justify-center gap-2 text-xs text-slate-500">
+            {syncState.isOnline ? (
+              <>
+                <Cloud className="h-3.5 w-3.5 text-green-700" />
+                <span>
+                  {syncState.officeId
+                    ? `Nuvem ligada · ${syncState.pendingLocalCount} pendente(s)`
+                    : 'Com internet (pronto a sincronizar)'}
+                </span>
+              </>
+            ) : (
+              <>
+                <CloudOff className="h-3.5 w-3.5 text-amber-700" />
+                <span>Modo Offline · Tudo fica guardado neste dispositivo</span>
+              </>
+            )}
+          </div>
+
+          <div className="flex flex-col items-center gap-2 pt-1 text-center">
+            <button
+              type="button"
+              onClick={() => setShowInstructions(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-blue-900 hover:bg-blue-50"
+            >
+              <BookOpen className="h-3.5 w-3.5" />
+              <span>Instruções Básicas de Uso</span>
+            </button>
+            <p className="text-[11px] font-medium text-slate-400">
+              © 2026 Costatec, Lda · Todos os direitos reservados
+            </p>
+          </div>
         </div>
       </div>
+
+      {showInstructions && (
+        <BasicInstructionsModal
+          isClerkOnly={isDesktopClerkOnly}
+          onClose={() => setShowInstructions(false)}
+        />
+      )}
     </div>
   );
 };
