@@ -1,0 +1,59 @@
+name: Build Windows Installer (.exe)
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install project dependencies
+        run: npm install
+
+      - name: Install Electron desktop packager
+        run: npm install --save-dev electron electron-builder
+
+      - name: Build web bundle for Electron (clerk-only offline-first)
+        env:
+          ELECTRON_BUILD: 'true'
+          VITE_DESKTOP_CLERK_ONLY: 'true'
+        run: npm run build
+
+      - name: Configure Electron Builder metadata
+        shell: pwsh
+        run: |
+          $pkg = Get-Content package.json -Raw | ConvertFrom-Json
+          $pkg | Add-Member -NotePropertyName "main" -NotePropertyValue "electron/main.cjs" -Force
+          $pkg | Add-Member -NotePropertyName "build" -NotePropertyValue @{
+            appId = "ao.inugest.desktop"
+            productName = "InuGest"
+            files = @("dist/**/*", "electron/**/*", "firebase-applet-config.json")
+            directories = @{ output = "release" }
+            win = @{
+              target = @("nsis")
+              artifactName = 'InuGest-Setup-${version}.exe'
+            }
+          } -Force
+          $pkg | ConvertTo-Json -Depth 10 | Set-Content package.json -Encoding UTF8
+
+      - name: Package Windows .exe Installer
+        run: npx electron-builder --win nsis
+
+      - name: Upload InuGest Windows Installer (.exe)
+        uses: actions/upload-artifact@v4
+        with:
+          name: InuGest-Windows-Installer
+          path: release/*.exe

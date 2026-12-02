@@ -1,0 +1,6 @@
+{
+  "name": "InuGest",
+  "description": "Sistema de controle de estoque, saída de materiais, fluxo de caixa diário e relatórios mensais automáticos em PDF para escritórios públicos.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

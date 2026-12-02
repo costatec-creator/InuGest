@@ -1,0 +1,405 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Non-sensitive connectivity check probe
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // Bootstrapped admin marker collection (read-only by owner/admin)
+    match /admins/{adminUid} {
+      allow get: if isVerified() && (request.auth.uid == adminUid || isAdmin());
+      allow list, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Global Hardened Primitives
+    // -------------------------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdminEmail() {
+      return isVerified() && request.auth.token.email == 'ferreira.inoc1@gmail.com';
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'ferreira.inoc1@gmail.com'
+      );
+    }
+
+    function isValidDateStr(val) {
+      return val is string && val.size() == 10 && val.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidTimeStr(val) {
+      return val is string && val.size() == 5 && val.matches('^\\d{2}:\\d{2}$');
+    }
+
+    function isValidUnit(val) {
+      return val is string && val in ['un', 'resma', 'cx', 'pct', 'frasco', 'rolo'];
+    }
+
+    function isValidCurrency(val) {
+      return val is string && val in ['AOA', 'BRL', 'EUR', 'USD'];
+    }
+
+    function isValidPaymentMethod(val) {
+      return val is string && val in ['Dinheiro', 'Multicaixa / TPA', 'Transferência', 'RUPE / Guia', 'Depósito'];
+    }
+
+    function isValidClerkEmailList(listVal) {
+      return listVal is list && listVal.size() <= 10 && (
+        listVal.size() == 0 || (
+          listVal[0] is string &&
+          listVal[0].size() >= 3 &&
+          listVal[0].size() <= 150
+        )
+      );
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints
+    // -------------------------------------------------------------------------
+    function isValidOfficeWorkspace(data) {
+      return data.keys().hasAll([
+          'officeName', 'departmentCode', 'cityState', 'managerName',
+          'operatorName', 'currency', 'autoMonthlyReportDay', 'v2BranchId',
+          'ownerUid', 'ownerEmail', 'clerkEmails', 'serverCreatedAt', 'serverUpdatedAt'
+        ])
+        && data.keys().hasOnly([
+          'officeName', 'departmentCode', 'cityState', 'managerName',
+          'operatorName', 'currency', 'autoMonthlyReportDay', 'v2BranchId',
+          'ownerUid', 'ownerEmail', 'clerkEmails', 'clerkPin', 'serverCreatedAt', 'serverUpdatedAt'
+        ])
+        && data.officeName is string && data.officeName.size() >= 1 && data.officeName.size() <= 120
+        && data.departmentCode is string && data.departmentCode.size() <= 120
+        && data.cityState is string && data.cityState.size() <= 100
+        && data.managerName is string && data.managerName.size() >= 1 && data.managerName.size() <= 100
+        && data.operatorName is string && data.operatorName.size() >= 1 && data.operatorName.size() <= 100
+        && isValidCurrency(data.currency)
+        && data.autoMonthlyReportDay is number && data.autoMonthlyReportDay >= 1 && data.autoMonthlyReportDay <= 28
+        && isValidId(data.v2BranchId)
+        && isValidId(data.ownerUid)
+        && data.ownerEmail is string && data.ownerEmail.size() >= 3 && data.ownerEmail.size() <= 150
+        && isValidClerkEmailList(data.clerkEmails)
+        && (!data.keys().hasAny(['clerkPin']) || (data.clerkPin is string && data.clerkPin.size() >= 4 && data.clerkPin.size() <= 12))
+        && data.serverCreatedAt is timestamp
+        && data.serverUpdatedAt is timestamp;
+    }
+
+    function isValidMaterialDoc(data, officeId, materialId) {
+      return data.keys().hasAll([
+          'id', 'officeId', 'code', 'name', 'category', 'unit',
+          'unitPrice', 'quantity', 'minStock', 'location',
+          'updatedAt', 'updatedByUid', 'serverUpdatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'officeId', 'code', 'name', 'category', 'unit',
+          'unitPrice', 'quantity', 'minStock', 'location',
+          'updatedAt', 'updatedByUid', 'serverUpdatedAt'
+        ])
+        && isValidId(data.id) && data.id == materialId
+        && isValidId(data.officeId) && data.officeId == officeId
+        && data.code is string && data.code.size() >= 1 && data.code.size() <= 40
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 140
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 80
+        && isValidUnit(data.unit)
+        && data.unitPrice is number && data.unitPrice >= 0
+        && data.quantity is number && data.quantity >= 0
+        && data.minStock is number && data.minStock >= 0
+        && data.location is string && data.location.size() >= 1 && data.location.size() <= 100
+        && isValidDateStr(data.updatedAt)
+        && isValidId(data.updatedByUid)
+        && data.serverUpdatedAt is timestamp;
+    }
+
+    function isValidMovementDoc(data, officeId, movementId) {
+      return data.keys().hasAll([
+          'id', 'officeId', 'materialId', 'materialName', 'materialUnit',
+          'type', 'quantity', 'balanceAfter', 'date', 'time',
+          'sector', 'responsible', 'createdAt', 'createdByUid', 'serverCreatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'officeId', 'materialId', 'materialName', 'materialUnit',
+          'type', 'quantity', 'balanceAfter', 'date', 'time',
+          'sector', 'responsible', 'notes', 'createdAt', 'createdByUid', 'serverCreatedAt'
+        ])
+        && isValidId(data.id) && data.id == movementId
+        && isValidId(data.officeId) && data.officeId == officeId
+        && isValidId(data.materialId)
+        && data.materialName is string && data.materialName.size() >= 1 && data.materialName.size() <= 140
+        && isValidUnit(data.materialUnit)
+        && data.type is string && data.type in ['saida', 'entrada']
+        && data.quantity is number && data.quantity > 0
+        && data.balanceAfter is number && data.balanceAfter >= 0
+        && isValidDateStr(data.date)
+        && isValidTimeStr(data.time)
+        && data.sector is string && data.sector.size() >= 1 && data.sector.size() <= 100
+        && data.responsible is string && data.responsible.size() >= 1 && data.responsible.size() <= 100
+        && (!data.keys().hasAny(['notes']) || (data.notes is string && data.notes.size() <= 300))
+        && data.createdAt is string && data.createdAt.size() >= 10 && data.createdAt.size() <= 40
+        && isValidId(data.createdByUid)
+        && data.serverCreatedAt is timestamp;
+    }
+
+    function isValidCashEntryDoc(data, officeId, entryId) {
+      return data.keys().hasAll([
+          'id', 'officeId', 'date', 'time', 'type', 'description',
+          'category', 'paymentMethod', 'documentRef', 'amount',
+          'officer', 'createdAt', 'createdByUid', 'serverCreatedAt', 'serverUpdatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'officeId', 'date', 'time', 'type', 'description',
+          'category', 'paymentMethod', 'documentRef', 'amount',
+          'amountReceived', 'changeAmount', 'officer', 'notes',
+          'createdAt', 'createdByUid', 'serverCreatedAt', 'serverUpdatedAt'
+        ])
+        && isValidId(data.id) && data.id == entryId
+        && isValidId(data.officeId) && data.officeId == officeId
+        && isValidDateStr(data.date)
+        && isValidTimeStr(data.time)
+        && data.type is string && data.type in ['entrada', 'saida']
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 240
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 100
+        && isValidPaymentMethod(data.paymentMethod)
+        && data.documentRef is string && data.documentRef.size() <= 60
+        && data.amount is number && data.amount > 0
+        && (!data.keys().hasAny(['amountReceived']) || (data.amountReceived is number && data.amountReceived >= 0))
+        && (!data.keys().hasAny(['changeAmount']) || (data.changeAmount is number && data.changeAmount >= 0))
+        && data.officer is string && data.officer.size() >= 1 && data.officer.size() <= 100
+        && (!data.keys().hasAny(['notes']) || (data.notes is string && data.notes.size() <= 300))
+        && data.createdAt is string && data.createdAt.size() >= 10 && data.createdAt.size() <= 40
+        && isValidId(data.createdByUid)
+        && data.serverCreatedAt is timestamp
+        && data.serverUpdatedAt is timestamp;
+    }
+
+    function isValidServicePriceDoc(data, officeId, serviceId) {
+      return data.keys().hasAll([
+          'id', 'officeId', 'name', 'category', 'unitLabel',
+          'unitPrice', 'updatedByUid', 'serverUpdatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'officeId', 'name', 'category', 'unitLabel',
+          'unitPrice', 'updatedByUid', 'serverUpdatedAt'
+        ])
+        && isValidId(data.id) && data.id == serviceId
+        && isValidId(data.officeId) && data.officeId == officeId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 100
+        && data.unitLabel is string && data.unitLabel.size() >= 1 && data.unitLabel.size() <= 24
+        && data.unitPrice is number && data.unitPrice >= 0
+        && isValidId(data.updatedByUid)
+        && data.serverUpdatedAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Office Workspace Role Helpers
+    // -------------------------------------------------------------------------
+    function officeExists(officeId) {
+      return exists(/databases/$(database)/documents/offices/$(officeId));
+    }
+
+    function getOffice(officeId) {
+      return get(/databases/$(database)/documents/offices/$(officeId)).data;
+    }
+
+    function isOfficeManagerData(data) {
+      return isVerified() && (data.ownerUid == request.auth.uid || isAdmin());
+    }
+
+    function isOfficeClerkData(data) {
+      return isVerified() && (request.auth.token.email in data.clerkEmails);
+    }
+
+    function isOfficeManager(officeId) {
+      return officeExists(officeId) && isOfficeManagerData(getOffice(officeId));
+    }
+
+    function isOfficeMember(officeId) {
+      return officeExists(officeId) && (
+        isOfficeManagerData(getOffice(officeId)) ||
+        isOfficeClerkData(getOffice(officeId))
+      );
+    }
+
+    // -------------------------------------------------------------------------
+    // /offices/{officeId} & Scoped Subcollections
+    // -------------------------------------------------------------------------
+    match /offices/{officeId} {
+      allow get: if isValidId(officeId) && (
+        isOfficeManagerData(existing()) ||
+        isOfficeClerkData(existing())
+      );
+
+      allow list: if isVerified() && (
+        existing().ownerUid == request.auth.uid ||
+        request.auth.token.email in existing().clerkEmails ||
+        isBootstrappedAdminEmail()
+      );
+
+      allow create: if isValidId(officeId)
+        && isAdmin()
+        && isValidOfficeWorkspace(incoming())
+        && incoming().ownerUid == request.auth.uid
+        && incoming().ownerEmail == request.auth.token.email
+        && incoming().serverCreatedAt == request.time
+        && incoming().serverUpdatedAt == request.time;
+
+      allow update: if isValidId(officeId)
+        && isVerified()
+        && isValidOfficeWorkspace(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().ownerEmail == existing().ownerEmail
+        && incoming().serverCreatedAt == existing().serverCreatedAt
+        && incoming().serverUpdatedAt == request.time
+        && (
+          (isOfficeManagerData(existing()) && incoming().diff(existing()).affectedKeys().hasOnly([
+            'officeName', 'departmentCode', 'cityState', 'managerName',
+            'operatorName', 'currency', 'autoMonthlyReportDay', 'v2BranchId',
+            'clerkEmails', 'clerkPin', 'serverUpdatedAt'
+          ])) ||
+          (isOfficeClerkData(existing()) && incoming().diff(existing()).affectedKeys().hasOnly([
+            'operatorName', 'serverUpdatedAt'
+          ]))
+        );
+
+      allow delete: if isValidId(officeId) && isOfficeManagerData(existing());
+
+      // Materials subcollection
+      match /materials/{materialId} {
+        allow get: if isValidId(officeId) && isValidId(materialId) && isOfficeMember(officeId);
+        allow list: if isValidId(officeId) && isOfficeMember(officeId);
+
+        allow create: if isValidId(officeId)
+          && isValidId(materialId)
+          && isOfficeMember(officeId)
+          && isValidMaterialDoc(incoming(), officeId, materialId)
+          && incoming().updatedByUid == request.auth.uid
+          && incoming().serverUpdatedAt == request.time;
+
+        allow update: if isValidId(officeId)
+          && isValidId(materialId)
+          && isOfficeMember(officeId)
+          && isValidMaterialDoc(incoming(), officeId, materialId)
+          && incoming().id == existing().id
+          && incoming().officeId == existing().officeId
+          && incoming().updatedByUid == request.auth.uid
+          && incoming().serverUpdatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'code', 'name', 'category', 'unit', 'unitPrice',
+            'quantity', 'minStock', 'location', 'updatedAt',
+            'updatedByUid', 'serverUpdatedAt'
+          ]);
+
+        allow delete: if isValidId(officeId) && isValidId(materialId) && isOfficeManager(officeId);
+      }
+
+      // Movements subcollection (immutable audit log except manager delete)
+      match /movements/{movementId} {
+        allow get: if isValidId(officeId) && isValidId(movementId) && isOfficeMember(officeId);
+        allow list: if isValidId(officeId) && isOfficeMember(officeId);
+
+        allow create: if isValidId(officeId)
+          && isValidId(movementId)
+          && isOfficeMember(officeId)
+          && isValidMovementDoc(incoming(), officeId, movementId)
+          && incoming().createdByUid == request.auth.uid
+          && incoming().serverCreatedAt == request.time;
+
+        allow update: if false;
+        allow delete: if isValidId(officeId) && isValidId(movementId) && isOfficeManager(officeId);
+      }
+
+      // Cash Entries subcollection
+      match /cashEntries/{entryId} {
+        allow get: if isValidId(officeId) && isValidId(entryId) && isOfficeMember(officeId);
+        allow list: if isValidId(officeId) && isOfficeMember(officeId);
+
+        allow create: if isValidId(officeId)
+          && isValidId(entryId)
+          && isOfficeMember(officeId)
+          && isValidCashEntryDoc(incoming(), officeId, entryId)
+          && incoming().createdByUid == request.auth.uid
+          && incoming().serverCreatedAt == request.time
+          && incoming().serverUpdatedAt == request.time;
+
+        allow update: if isValidId(officeId)
+          && isValidId(entryId)
+          && isOfficeMember(officeId)
+          && isValidCashEntryDoc(incoming(), officeId, entryId)
+          && incoming().id == existing().id
+          && incoming().officeId == existing().officeId
+          && incoming().createdAt == existing().createdAt
+          && incoming().createdByUid == existing().createdByUid
+          && incoming().serverCreatedAt == existing().serverCreatedAt
+          && incoming().serverUpdatedAt == request.time
+          && (
+            isOfficeManager(officeId) ||
+            incoming().createdByUid == request.auth.uid
+          )
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'date', 'time', 'type', 'description', 'category',
+            'paymentMethod', 'documentRef', 'amount', 'amountReceived',
+            'changeAmount', 'officer', 'notes', 'serverUpdatedAt'
+          ]);
+
+        allow delete: if isValidId(officeId) && isValidId(entryId) && isOfficeManager(officeId);
+      }
+
+      // Service Prices subcollection
+      match /servicePrices/{serviceId} {
+        allow get: if isValidId(officeId) && isValidId(serviceId) && isOfficeMember(officeId);
+        allow list: if isValidId(officeId) && isOfficeMember(officeId);
+
+        allow create: if isValidId(officeId)
+          && isValidId(serviceId)
+          && isOfficeMember(officeId)
+          && isValidServicePriceDoc(incoming(), officeId, serviceId)
+          && incoming().updatedByUid == request.auth.uid
+          && incoming().serverUpdatedAt == request.time;
+
+        allow update: if isValidId(officeId)
+          && isValidId(serviceId)
+          && isOfficeMember(officeId)
+          && isValidServicePriceDoc(incoming(), officeId, serviceId)
+          && incoming().id == existing().id
+          && incoming().officeId == existing().officeId
+          && incoming().updatedByUid == request.auth.uid
+          && incoming().serverUpdatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'category', 'unitLabel', 'unitPrice',
+            'updatedByUid', 'serverUpdatedAt'
+          ]);
+
+        allow delete: if isValidId(officeId) && isValidId(serviceId) && isOfficeManager(officeId);
+      }
+    }
+  }
+}
