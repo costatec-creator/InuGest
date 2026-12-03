@@ -51,9 +51,8 @@ export const BasicInstructionsModal: React.FC<BasicInstructionsModalProps> = ({
             <div>
               <p className="font-bold text-slate-900">1. Acesso ao Balcão (PIN)</p>
               <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                Digite o PIN do funcionário para abrir o sistema (PIN inicial padrão:{' '}
-                <span className="font-mono font-bold text-slate-900">0000</span>).
-                Ao sair do computador, clique em <strong>Bloquear / Sair</strong>.
+                Digite o PIN de acesso fornecido pela gerência para abrir o sistema. Ao sair do computador, clique em{' '}
+                <strong>Bloquear / Sair</strong>.
               </p>
             </div>
           </div>

@@ -13,8 +13,10 @@ import {
   LogOut,
   UserCheck,
   X,
+  Calendar,
 } from 'lucide-react';
 import { CloudSyncState, OfficeSettings, ViewTab } from '../types/inugest';
+import { formatMonthLabel } from '../utils/formatters';
 
 interface SidebarProps {
   activeTab: ViewTab;
@@ -23,6 +25,9 @@ interface SidebarProps {
   syncState: CloudSyncState;
   effectiveRole: 'manager' | 'clerk';
   lowStockCount: number;
+  selectedMonth: string;
+  availableMonths: string[];
+  onChangeMonth: (monthKey: string) => void;
   mobileOpen: boolean;
   onCloseMobile: () => void;
   onLockSession: () => void;
@@ -80,6 +85,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
   syncState,
   effectiveRole,
   lowStockCount,
+  selectedMonth,
+  availableMonths,
+  onChangeMonth,
   mobileOpen,
   onCloseMobile,
   onLockSession,
@@ -105,7 +113,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       )}
 
       <aside
-        className={`no-print fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-slate-200 bg-white transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`no-print fixed inset-y-0 left-0 z-50 flex w-72 shrink-0 flex-col overflow-y-auto border-r border-slate-200 bg-white transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -143,8 +151,33 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </button>
         </div>
 
+        {/* Mobile/Tablet Month Switcher */}
+        <div className="border-b border-slate-100 px-4 py-3 lg:hidden">
+          <label
+            htmlFor="sidebar-month-select"
+            className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-400"
+          >
+            Mês de referência
+          </label>
+          <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+            <Calendar className="h-4 w-4 text-slate-500 shrink-0" />
+            <select
+              id="sidebar-month-select"
+              value={selectedMonth}
+              onChange={(e) => onChangeMonth(e.target.value)}
+              className="w-full bg-transparent text-sm font-semibold text-slate-800 focus:outline-none"
+            >
+              {availableMonths.map((month) => (
+                <option key={month} value={month}>
+                  {formatMonthLabel(month)}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
         {/* Navigation links */}
-        <nav className="flex-1 space-y-1.5 px-4 py-6" aria-label="Navegação principal">
+        <nav className="flex-1 space-y-1.5 px-4 py-5" aria-label="Navegação principal">
           {visibleNavItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;

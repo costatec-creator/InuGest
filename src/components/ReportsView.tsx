@@ -171,26 +171,26 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
             01. Resumo Financeiro (Fluxo de Caixa em Kwanza)
           </h3>
 
-          <div className="mt-4 grid grid-cols-1 divide-y divide-slate-200 rounded-lg border border-slate-200 sm:grid-cols-2 sm:divide-y-0 sm:divide-x lg:grid-cols-4">
+          <div className="mt-4 grid grid-cols-1 divide-y divide-slate-200 rounded-lg border border-slate-200 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
             <div className="p-5">
               <p className="text-sm text-slate-500">Total Entradas</p>
               <p className="mt-1.5 font-mono text-xl font-bold text-green-700 tabular-nums">
                 {formatCurrency(report.totalCashIn, currency)}
               </p>
             </div>
-            <div className="p-5">
+            <div className="p-5 sm:border-l sm:border-slate-200 lg:border-l-0">
               <p className="text-sm text-slate-500">Total Saídas</p>
               <p className="mt-1.5 font-mono text-xl font-bold text-red-700 tabular-nums">
                 {formatCurrency(report.totalCashOut, currency)}
               </p>
             </div>
-            <div className="p-5">
+            <div className="p-5 sm:border-t sm:border-slate-200 lg:border-t-0">
               <p className="text-sm text-slate-500">Saldo Líquido</p>
               <p className="mt-1.5 font-mono text-xl font-bold text-slate-900 tabular-nums">
                 {formatCurrency(report.netBalance, currency)}
               </p>
             </div>
-            <div className="p-5">
+            <div className="p-5 sm:border-t sm:border-l sm:border-slate-200 lg:border-t-0 lg:border-l-0">
               <p className="text-sm text-slate-500">Média por Dia</p>
               <p className="mt-1.5 font-mono text-xl font-bold text-slate-900 tabular-nums">
                 {formatCurrency(report.dailyAverageIn, currency)}
@@ -204,7 +204,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
               <h4 className="text-sm font-bold text-slate-800">
                 Entradas por Serviço / Categoria
               </h4>
-              <div className="mt-2.5 overflow-hidden rounded-lg border border-slate-200">
+              <div className="mt-2.5 overflow-x-auto rounded-lg border border-slate-200">
                 <table className="w-full text-left text-sm">
                   <thead>
                     <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500">
@@ -247,7 +247,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
               <h4 className="text-sm font-bold text-slate-800">
                 Entradas por Forma de Pagamento
               </h4>
-              <div className="mt-2.5 overflow-hidden rounded-lg border border-slate-200">
+              <div className="mt-2.5 overflow-x-auto rounded-lg border border-slate-200">
                 <table className="w-full text-left text-sm">
                   <thead>
                     <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500">
@@ -291,7 +291,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
             <h4 className="text-sm font-bold text-slate-800">
               Fecho Diário Consolidado
             </h4>
-            <div className="mt-2.5 overflow-hidden rounded-lg border border-slate-200">
+            <div className="mt-2.5 overflow-x-auto rounded-lg border border-slate-200">
               <table className="w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500">
@@ -350,7 +350,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
               <h4 className="text-sm font-bold text-slate-800">
                 Materiais Mais Retirados
               </h4>
-              <div className="mt-2.5 overflow-hidden rounded-lg border border-slate-200">
+              <div className="mt-2.5 overflow-x-auto rounded-lg border border-slate-200">
                 <table className="w-full text-left text-sm">
                   <thead>
                     <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500">
@@ -389,7 +389,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
               <h4 className="text-sm font-bold text-slate-800">
                 Consumo por Setor
               </h4>
-              <div className="mt-2.5 overflow-hidden rounded-lg border border-slate-200">
+              <div className="mt-2.5 overflow-x-auto rounded-lg border border-slate-200">
                 <table className="w-full text-left text-sm">
                   <thead>
                     <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500">
@@ -436,7 +436,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                 <AlertTriangle className="h-4 w-4" />
                 <span>Materiais a Repor (Abaixo do Mínimo)</span>
               </h4>
-              <div className="mt-2.5 overflow-hidden rounded-lg border border-slate-200">
+              <div className="mt-2.5 overflow-x-auto rounded-lg border border-slate-200">
                 <table className="w-full text-left text-sm">
                   <thead>
                     <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500">
@@ -486,7 +486,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
         {/* Signatures */}
         <footer className="mt-14 grid grid-cols-1 gap-8 border-t border-slate-200 pt-8 sm:grid-cols-2">
           <div className="text-center">
-            <div className="mx-auto w-64 border-b border-slate-400 pt-6" />
+            <div className="mx-auto w-64 max-w-full border-b border-slate-400 pt-6" />
             <p className="mt-2 text-sm font-semibold text-slate-900">
               {settings.operatorName}
             </p>
@@ -495,7 +495,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
             </p>
           </div>
           <div className="text-center">
-            <div className="mx-auto w-64 border-b border-slate-400 pt-6" />
+            <div className="mx-auto w-64 max-w-full border-b border-slate-400 pt-6" />
             <p className="mt-2 text-sm font-semibold text-slate-900">
               {settings.managerName}
             </p>

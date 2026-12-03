@@ -336,7 +336,7 @@ export const AdminManagerView: React.FC<AdminManagerViewProps> = ({
 
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Period Switcher */}
-          <div className="flex items-center rounded-lg bg-slate-100 p-1">
+          <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1">
             <button
               type="button"
               onClick={() => setScope('today')}
@@ -398,8 +398,8 @@ export const AdminManagerView: React.FC<AdminManagerViewProps> = ({
       </section>
 
       {/* 2. Primary Financial Health Strip */}
-      <section className="grid grid-cols-1 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white sm:grid-cols-2 sm:divide-y-0 sm:divide-x xl:grid-cols-4">
-        <div className="p-6">
+      <section className="grid grid-cols-1 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white sm:grid-cols-2 sm:divide-y-0 xl:grid-cols-4 xl:divide-x">
+        <div className="p-5 sm:p-6">
           <div className="flex items-center justify-between gap-2">
             <p className="text-sm font-medium text-slate-500">
               Lucro Líquido ({scopeLabel})
@@ -438,7 +438,7 @@ export const AdminManagerView: React.FC<AdminManagerViewProps> = ({
           </p>
         </div>
 
-        <div className="p-6">
+        <div className="p-5 sm:border-l sm:border-slate-200 sm:p-6 xl:border-l-0">
           <p className="text-sm font-medium text-slate-500">
             Total Faturado (Entradas)
           </p>
@@ -451,7 +451,7 @@ export const AdminManagerView: React.FC<AdminManagerViewProps> = ({
           </p>
         </div>
 
-        <div className="p-6 sm:border-t xl:border-t-0 border-slate-200">
+        <div className="p-5 sm:border-t sm:border-slate-200 sm:p-6 xl:border-t-0">
           <p className="text-sm font-medium text-slate-500">
             Total de Gastos / Saídas
           </p>
@@ -464,7 +464,7 @@ export const AdminManagerView: React.FC<AdminManagerViewProps> = ({
           </p>
         </div>
 
-        <div className="p-6 sm:border-t xl:border-t-0 border-slate-200">
+        <div className="p-5 sm:border-t sm:border-l sm:border-slate-200 sm:p-6 xl:border-t-0 xl:border-l-0">
           <p className="text-sm font-medium text-slate-500">
             Capital em Stock
           </p>

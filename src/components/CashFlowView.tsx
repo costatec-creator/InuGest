@@ -157,19 +157,19 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
         <div className="flex flex-col gap-4 border-b border-slate-200 p-5 sm:p-6 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex flex-wrap items-center gap-3">
             {/* Search */}
-            <div className="relative min-w-[240px] flex-1 sm:flex-initial">
+            <div className="relative w-full sm:w-64">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Pesquisar descrição, recibo..."
-                className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-800 focus:outline-none sm:w-64"
+                className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-800 focus:outline-none"
               />
             </div>
 
             {/* Type Segmented Filter */}
-            <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1">
+            <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1">
               {(
                 [
                   { id: 'all', label: 'Todos' },

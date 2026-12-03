@@ -43,7 +43,12 @@ import {
   exportInventoryPDF,
   exportMonthlyReportPDF,
 } from './utils/pdfReports';
-import { auth, signInWithGoogle, signOutFirebase } from './firebase';
+import {
+  auth,
+  signInWithGoogle,
+  signInWithGoogleCredential,
+  signOutFirebase,
+} from './firebase';
 import {
   deleteCloudRecord,
   pushPendingLocalRecords,
@@ -63,6 +68,7 @@ import { ReportsView } from './components/ReportsView';
 import { SettingsView } from './components/SettingsView';
 import { ProfileLockScreen } from './components/ProfileLockScreen';
 import { BasicInstructionsModal } from './components/BasicInstructionsModal';
+import { DesktopAuthBridgeView } from './components/DesktopAuthBridgeView';
 import {
   CashEntryModal,
   MaterialFormModal,
@@ -87,6 +93,23 @@ function mergeByPendingLocal<T extends { id: string; syncStatus: 'local' | 'sync
 }
 
 export default function App() {
+  const desktopAuthNonce = useMemo(() => {
+    if (typeof window === 'undefined') return null;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('desktopAuth') === '1' && params.get('nonce')) {
+      return params.get('nonce');
+    }
+    return null;
+  }, []);
+
+  if (desktopAuthNonce) {
+    return <DesktopAuthBridgeView nonce={desktopAuthNonce} />;
+  }
+
+  return <MainApp />;
+}
+
+function MainApp() {
   const [db, setDb] = useState<InuGestDatabase>(() => loadDatabase());
   const dbRef = useRef<InuGestDatabase>(db);
   dbRef.current = db;
@@ -445,14 +468,68 @@ export default function App() {
     syncPendingToCloud,
   ]);
 
+  // Listen for credentials relayed from system browser inside Electron desktop app
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const w = window as Window & {
+      inugestDesktop?: {
+        onDesktopAuthCredential?: (
+          cb: (payload: {
+            idToken?: string | null;
+            accessToken?: string | null;
+          }) => void
+        ) => () => void;
+      };
+    };
+    const subscribe = w.inugestDesktop?.onDesktopAuthCredential;
+    if (!subscribe) return;
+
+    return subscribe(async ({ idToken, accessToken }) => {
+      try {
+        const cred = await signInWithGoogleCredential(idToken, accessToken);
+        const email = cred.user.email || '';
+        notify(`Conta Google ligada (${email}). Sincronização automática ativada.`);
+      } catch {
+        notify('Não foi possível validar o login Google no programa.');
+      }
+    });
+  }, [notify]);
+
   const handleConnectCloud = async () => {
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      notify('Sem ligação à internet. Ligue-se à internet para sincronizar.');
+      return;
+    }
+    const w = window as Window & {
+      inugestDesktop?: { startBrowserAuth?: () => Promise<unknown> };
+    };
+    if (w.inugestDesktop?.startBrowserAuth) {
+      try {
+        await w.inugestDesktop.startBrowserAuth();
+        notify('A abrir o navegador do Windows para ligar a sua conta Google...');
+        return;
+      } catch {
+        // Fall through to popup attempt
+      }
+    }
     try {
       const cred = await signInWithGoogle();
       const email = cred.user.email || '';
       notify(`Conta Google ligada (${email}). Sincronização automática ativada.`);
-    } catch {
+    } catch (err) {
       pendingAdminGoogleRef.current = false;
-      notify('Não foi possível concluir o login Google.');
+      const code =
+        err && typeof err === 'object' && 'code' in err
+          ? String((err as { code?: unknown }).code || '')
+          : '';
+      if (
+        code === 'auth/popup-closed-by-user' ||
+        code === 'auth/cancelled-popup-request'
+      ) {
+        notify('Login Google cancelado.');
+      } else {
+        notify('Não foi possível concluir o login Google.');
+      }
     }
   };
 
@@ -862,7 +939,7 @@ export default function App() {
           next
         );
       } catch {
-        // Handled
+        notify('Alterações guardadas localmente, mas não foi possível atualizar a nuvem agora.');
       }
     }
   };
@@ -898,7 +975,7 @@ export default function App() {
   }
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900">
+    <div className="flex min-h-screen overflow-x-clip bg-slate-50 text-slate-900">
       <Sidebar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -906,6 +983,9 @@ export default function App() {
         syncState={syncState}
         effectiveRole={effectiveRole}
         lowStockCount={lowStockCount}
+        selectedMonth={selectedMonth}
+        availableMonths={availableMonths}
+        onChangeMonth={setSelectedMonth}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
         onLockSession={handleLockSession}
@@ -930,7 +1010,7 @@ export default function App() {
           onLockSession={handleLockSession}
         />
 
-        <main className="mx-auto w-full max-w-[1380px] flex-1 px-4 py-6 sm:px-8 sm:py-7 lg:px-10">
+        <main className="mx-auto w-full max-w-[1380px] flex-1 px-3.5 pt-5 pb-24 sm:px-6 sm:py-7 lg:px-10 lg:pb-8">
           {activeTab === 'dashboard' && (
             <DashboardView
               report={monthlyReport}

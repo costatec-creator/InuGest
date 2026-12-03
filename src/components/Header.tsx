@@ -51,39 +51,39 @@ export const Header: React.FC<HeaderProps> = ({
   onLockSession,
 }) => {
   return (
-    <header className="no-print sticky top-0 z-30 flex h-20 items-center justify-between gap-4 border-b border-slate-200 bg-white px-5 sm:px-8">
-      <div className="flex min-w-0 items-center gap-3">
+    <header className="no-print sticky top-0 z-30 flex min-h-[4.25rem] flex-wrap items-center justify-between gap-2.5 border-b border-slate-200 bg-white px-3.5 py-2.5 sm:h-20 sm:flex-nowrap sm:gap-3 sm:px-6 lg:px-8">
+      <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
         <button
           type="button"
           onClick={onOpenMobileMenu}
-          className="rounded-lg p-2.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900 lg:hidden"
+          className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900 lg:hidden shrink-0"
           aria-label="Abrir menu"
         >
           <Menu className="h-6 w-6" />
         </button>
 
-        <div className="flex min-w-0 items-center gap-2.5">
-          <span className="hidden text-sm font-medium text-slate-400 sm:inline">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="hidden text-sm font-medium text-slate-400 sm:inline shrink-0">
             InuGest
           </span>
-          <span className="hidden text-slate-300 sm:inline" aria-hidden="true">
+          <span className="hidden text-slate-300 sm:inline shrink-0" aria-hidden="true">
             /
           </span>
-          <h1 className="truncate font-display text-lg font-bold text-slate-900 sm:text-xl">
+          <h1 className="truncate font-display text-base font-bold text-slate-900 sm:text-lg lg:text-xl">
             {TAB_TITLES[activeTab]}
           </h1>
         </div>
       </div>
 
-      <div className="flex items-center gap-2.5 shrink-0">
+      <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
         {effectiveRole === 'manager' && (
-          <span className="hidden items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-bold text-blue-900 sm:inline-flex whitespace-nowrap shrink-0">
+          <span className="hidden items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1.5 text-xs font-bold text-blue-900 sm:inline-flex whitespace-nowrap shrink-0">
             <ShieldCheck className="h-4 w-4 shrink-0" />
             <span>Admin</span>
           </span>
         )}
 
-        {/* Cloud / Sync Status Trigger */}
+        {/* Cloud / Sync Status Trigger (visible across desktop, laptop, and tablet) */}
         <button
           type="button"
           onClick={syncState.officeId ? onSyncNow : onConnectCloud}
@@ -92,14 +92,14 @@ export const Header: React.FC<HeaderProps> = ({
               ? `${syncState.userEmail || 'Conta ligada'} — Sincronizar com a nuvem`
               : 'Ligar conta Google para sincronizar na nuvem'
           }
-          className="hidden min-h-[42px] items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 xl:inline-flex whitespace-nowrap shrink-0"
+          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 sm:min-h-[42px] sm:gap-2 sm:px-3 whitespace-nowrap shrink-0"
         >
           {syncState.officeId && syncState.isOnline ? (
             <Cloud className="h-4 w-4 text-green-700 shrink-0" />
           ) : (
             <CloudOff className="h-4 w-4 text-slate-500 shrink-0" />
           )}
-          <span>
+          <span className="hidden sm:inline">
             {syncState.officeId
               ? syncState.isOnline
                 ? syncState.isSyncing
@@ -118,16 +118,16 @@ export const Header: React.FC<HeaderProps> = ({
               ? 'Terminar sessão Admin'
               : 'Bloquear caixa / Sair para entrada de PIN'
           }
-          className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0"
+          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 sm:min-h-[42px] sm:px-3 whitespace-nowrap shrink-0"
         >
           <LogOut className="h-4 w-4 shrink-0" />
-          <span className="hidden sm:inline">
+          <span className="hidden md:inline">
             {effectiveRole === 'manager' ? 'Sair' : 'Bloquear'}
           </span>
         </button>
 
         {/* Month reference selector */}
-        <div className="hidden items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 md:flex">
+        <div className="hidden items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 lg:flex">
           <Calendar className="h-4 w-4 text-slate-500 shrink-0" />
           <label htmlFor="month-select" className="sr-only">
             Mês de referência
@@ -149,20 +149,22 @@ export const Header: React.FC<HeaderProps> = ({
         <button
           type="button"
           onClick={onOpenExpense}
-          className="hidden min-h-[44px] items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800 whitespace-nowrap shrink-0 sm:inline-flex"
+          className="hidden min-h-[42px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800 whitespace-nowrap shrink-0 md:inline-flex xl:px-4"
           title="Registar táxi, compras ou outras despesas de caixa"
         >
           <ArrowUpRight className="h-4 w-4 text-red-700 shrink-0" />
-          <span>Registar Despesa</span>
+          <span className="hidden xl:inline">Registar Despesa</span>
+          <span className="xl:hidden">Despesa</span>
         </button>
 
         <button
           type="button"
           onClick={onOpenServiceSale}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-blue-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-900 whitespace-nowrap shrink-0 sm:px-5"
+          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-blue-900 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-900 whitespace-nowrap shrink-0 sm:min-h-[44px] sm:gap-2 sm:px-4 sm:text-sm"
         >
           <PlusCircle className="h-4 w-4 text-blue-200 shrink-0" />
-          <span>Atender Cliente</span>
+          <span className="hidden sm:inline">Atender Cliente</span>
+          <span className="sm:hidden">Atender</span>
         </button>
       </div>
     </header>

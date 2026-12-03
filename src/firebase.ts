@@ -2,8 +2,10 @@ import { initializeApp } from 'firebase/app';
 import {
   getAuth,
   GoogleAuthProvider,
+  signInWithCredential,
   signInWithPopup,
   signOut,
+  UserCredential,
 } from 'firebase/auth';
 import {
   doc,
@@ -90,6 +92,28 @@ testConnection();
 
 export async function signInWithGoogle() {
   return signInWithPopup(auth, googleProvider);
+}
+
+export function extractGoogleTokens(result: UserCredential): {
+  idToken: string | null;
+  accessToken: string | null;
+} {
+  const cred = GoogleAuthProvider.credentialFromResult(result);
+  return {
+    idToken: cred?.idToken || null,
+    accessToken: cred?.accessToken || null,
+  };
+}
+
+export async function signInWithGoogleCredential(
+  idToken?: string | null,
+  accessToken?: string | null
+) {
+  const credential = GoogleAuthProvider.credential(
+    idToken || null,
+    accessToken || null
+  );
+  return signInWithCredential(auth, credential);
 }
 
 export async function signOutFirebase() {

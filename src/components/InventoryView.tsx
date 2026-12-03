@@ -174,8 +174,8 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Stock Summary Strip */}
-      <section className="grid grid-cols-1 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white sm:grid-cols-4 sm:divide-y-0 sm:divide-x">
-        <div className="p-6">
+      <section className="grid grid-cols-1 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+        <div className="p-5 sm:p-6">
           <p className="text-sm font-medium text-slate-500">
             Produtos no Stock
           </p>
@@ -183,7 +183,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
             {summaryStats.totalItems}
           </p>
         </div>
-        <div className="p-6">
+        <div className="p-5 sm:border-l sm:border-slate-200 sm:p-6 lg:border-l-0">
           <p className="text-sm font-medium text-slate-500">
             Total em Estoque
           </p>
@@ -191,13 +191,13 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
             {summaryStats.totalUnits} un
           </p>
         </div>
-        <div className="p-6">
+        <div className="p-5 sm:border-t sm:border-slate-200 sm:p-6 lg:border-t-0">
           <p className="text-sm font-medium text-slate-500">Estoque Baixo</p>
           <p className="mt-2 font-mono text-3xl font-bold text-amber-700 tabular-nums">
             {summaryStats.low}
           </p>
         </div>
-        <div className="p-6">
+        <div className="p-5 sm:border-t sm:border-l sm:border-slate-200 sm:p-6 lg:border-t-0 lg:border-l-0">
           <p className="text-sm font-medium text-slate-500">Nível Crítico</p>
           <p className="mt-2 font-mono text-3xl font-bold text-red-700 tabular-nums">
             {summaryStats.critical}
@@ -246,7 +246,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
               </button>
             </div>
 
-            <div className="relative min-w-[210px] flex-1 sm:flex-initial">
+            <div className="relative w-full sm:w-60">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
@@ -259,7 +259,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
                       ? 'Pesquisar serviço...'
                       : 'Pesquisar material ou setor...'
                 }
-                className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-800 focus:outline-none sm:w-60"
+                className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-800 focus:outline-none"
               />
             </div>
 
@@ -270,7 +270,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
                   setStatusFilter(e.target.value as 'all' | StockStatusLevel)
                 }
                 aria-label="Filtrar por situação do estoque"
-                className="rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-700 focus:border-blue-800 focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-700 focus:border-blue-800 focus:outline-none sm:w-auto"
               >
                 <option value="all">Todas situações</option>
                 <option value="normal">Normal</option>
@@ -288,7 +288,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
                   )
                 }
                 aria-label="Filtrar por tipo de movimento"
-                className="rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-700 focus:border-blue-800 focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-700 focus:border-blue-800 focus:outline-none sm:w-auto"
               >
                 <option value="all">Saídas e entradas</option>
                 <option value="saida">Apenas saídas</option>

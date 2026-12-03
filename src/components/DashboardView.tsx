@@ -128,9 +128,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Top 4-column flat KPI strip with large readable figures */}
       <section
         aria-label="Indicadores do mês"
-        className="grid grid-cols-1 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white sm:grid-cols-2 sm:divide-y-0 sm:divide-x xl:grid-cols-4"
+        className="grid grid-cols-1 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white sm:grid-cols-2 sm:divide-y-0 xl:grid-cols-4 xl:divide-x"
       >
-        <div className="p-6">
+        <div className="p-5 sm:p-6">
           <p className="text-sm font-medium text-slate-500">
             Entrou Hoje no Caixa
           </p>
@@ -142,7 +142,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </p>
         </div>
 
-        <div className="p-6 sm:border-t xl:border-t-0 border-slate-200">
+        <div className="p-5 sm:border-l sm:border-slate-200 sm:p-6 xl:border-l-0">
           <p className="text-sm font-medium text-slate-500">
             Saldo Líquido do Mês
           </p>
@@ -158,7 +158,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </p>
         </div>
 
-        <div className="p-6 sm:border-t xl:border-t-0 border-slate-200">
+        <div className="p-5 sm:border-t sm:border-slate-200 sm:p-6 xl:border-t-0">
           <p className="text-sm font-medium text-slate-500">
             Saídas de Stock (Mês)
           </p>
@@ -170,7 +170,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </p>
         </div>
 
-        <div className="p-6 sm:border-t xl:border-t-0 border-slate-200">
+        <div className="p-5 sm:border-t sm:border-l sm:border-slate-200 sm:p-6 xl:border-t-0 xl:border-l-0">
           <p className="text-sm font-medium text-slate-500">
             Produtos a Acabar
           </p>

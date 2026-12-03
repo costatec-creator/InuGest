@@ -72,8 +72,8 @@ export const ProfileLockScreen: React.FC<ProfileLockScreenProps> = ({
     Boolean(syncState.officeId) && syncState.role === 'manager';
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 py-8">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-3 py-6 sm:px-4 sm:py-8">
+      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 sm:p-8">
         {/* Brand Header */}
         <div className="flex flex-col items-center text-center">
           <svg
@@ -150,13 +150,8 @@ export const ProfileLockScreen: React.FC<ProfileLockScreenProps> = ({
                 Entrada do Funcionário (Balcão)
               </h2>
               <p className="mt-1 text-sm text-slate-500">
-                Digite o PIN para abrir o caixa diário e o stock.
+                Digite o seu PIN de acesso para abrir o caixa diário e o stock.
               </p>
-              {clerkPin === '0000' && (
-                <p className="mt-1.5 text-xs font-semibold text-blue-900">
-                  PIN inicial de acesso: 0000
-                </p>
-              )}
             </div>
 
             {pinError && (

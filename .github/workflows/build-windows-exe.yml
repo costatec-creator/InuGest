@@ -42,11 +42,12 @@ jobs:
             appId = "ao.costatec.inugest"
             productName = "InuGest"
             copyright = "Copyright © 2026 Costatec, Lda"
+            icon = "electron/icon.png"
             files = @("dist/**/*", "electron/**/*", "firebase-applet-config.json", "!node_modules/**/*")
             directories = @{ output = "release" }
             win = @{
               target = @("nsis")
-              icon = "electron/icon.ico"
+              icon = "electron/icon.png"
               artifactName = 'InuGest-Setup-${version}.exe'
             }
             nsis = @{
@@ -55,9 +56,6 @@ jobs:
               createDesktopShortcut = $true
               createStartMenuShortcut = $true
               shortcutName = "InuGest"
-              installerIcon = "electron/icon.ico"
-              uninstallerIcon = "electron/icon.ico"
-              installerHeaderIcon = "electron/icon.ico"
               license = "electron/LICENSE_INSTRUCOES.rtf"
             }
           } -Force
